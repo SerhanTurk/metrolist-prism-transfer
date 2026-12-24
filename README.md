@@ -7,7 +7,7 @@ This is a one-time backup transformation. It does not sync the apps, alter eithe
 ## Features
 
 - Reads a Metrolist `song.db`, or a ZIP containing a SQLite database.
-- Accepts only the verified Prism Music **1.8.9.5** backup format.
+- Tested with Prism Music **1.8.9.5** and **1.9.0** backup formats.
 - Preserves other files in the Prism archive and writes a new output archive.
 - Uses only Python's standard library; no third-party packages are required.
 - Validates the output ZIP and runs SQLite `PRAGMA integrity_check` before reporting success.
@@ -15,7 +15,7 @@ This is a one-time backup transformation. It does not sync the apps, alter eithe
 
 ## Compatibility
 
-The implementation was designed and tested for Prism Music **1.8.9.5** (`com.prism.music`). Other Prism versions are intentionally rejected until separately verified. It targets Python **3.9 or newer** and uses only standard-library modules.
+The implementation has been tested with Prism Music **1.8.9.5** and **1.9.0** (`com.prism.music`). These are the only Prism versions for which compatibility has been verified. Later versions may work, but compatibility is not guaranteed and has not been tested. It targets Python **3.9 or newer** and uses only standard-library modules.
 
 Metrolist input must contain `event` and `song` tables with the fields described in [the technical details](docs/TECHNICAL_DETAILS.md). Prism input must contain `prism-backup.json` and `databases/prism.db` with the expected `songs` and `play_events` tables.
 
@@ -59,7 +59,7 @@ Do not use a live database that is being modified, and do not delete the origina
 
 ### Create a Prism Music backup
 
-In Prism Music 1.8.9.5, use the app's backup/export function to create a backup ZIP. Keep that ZIP in its original form. The converter checks `prism-backup.json` for `app: com.prism.music` and `versionName: 1.8.9.5`, and checks for `databases/prism.db`.
+In Prism Music 1.8.9.5 or 1.9.0, use the app's backup/export function to create a backup ZIP. Keep that ZIP in its original form. The converter checks `prism-backup.json` for `app: com.prism.music` and checks for `databases/prism.db`. Although later versions are not blocked solely by their version number, they have not been tested and are not guaranteed to work.
 
 ### Run the converter
 
@@ -102,7 +102,7 @@ Verify that the output is a readable ZIP and contains `prism-backup.json` and `d
 
 ## Technical limitations
 
-- The tested target is Prism Music 1.8.9.5 only.
+- Compatibility has been tested with Prism Music 1.8.9.5 and 1.9.0 only. Later versions are not guaranteed to work.
 - Re-running the same import can insert duplicate play events. Import once into a given Prism backup unless you intentionally want another copy of the events.
 - If a Metrolist event has multiple artists, only the first artist is written to Prism's `artistName`, `primaryArtist`, and one-element `artistsJson` value.
 - `playedMs` comes from Metrolist's `playTime`, `play_time`, or `playedMs` event field when present; it is copied as a non-negative integer and is not inferred from the timestamp or duration.
@@ -113,7 +113,7 @@ Verify that the output is a readable ZIP and contains `prism-backup.json` and `d
 
 ## Troubleshooting / FAQ
 
-**“This tool accepts only … 1.8.9.5.”** The Prism backup metadata does not match the verified target. Use a 1.8.9.5 backup or stop and verify compatibility before changing the code.
+**A later Prism version fails.** Compatibility has only been tested with 1.8.9.5 and 1.9.0. Later versions may introduce backup or database changes; do not assume they are supported.
 
 **The Metrolist schema is missing required columns.** Export a supported Metrolist database containing `event` and `song` tables. Do not edit your personal database just to satisfy the converter.
 
