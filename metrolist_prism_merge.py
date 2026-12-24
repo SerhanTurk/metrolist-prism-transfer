@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Merge Metrolist listening history into a Prism Music 1.8.9.5 HISTORY backup ZIP.
+"""Merge Metrolist listening history into a Prism Music HISTORY backup ZIP.
 
 Cross-platform: Python 3.9+ standard library only. Never edits either input file.
 Usage:
@@ -95,7 +95,7 @@ def require_file_member(z, name):
 def main():
     ap=argparse.ArgumentParser(description='Merge Metrolist listening history into a Prism Music backup ZIP.')
     ap.add_argument('metrolist',type=Path,help='Metrolist song.db or supported ZIP backup')
-    ap.add_argument('prism',type=Path,help='Prism Music 1.8.9.5 backup ZIP')
+    ap.add_argument('prism',type=Path,help='Prism Music backup ZIP')
     ap.add_argument('-o','--output',type=Path,default=Path('Prism_Metrolist_Merged_Backup.zip'))
     ap.add_argument('--limit',type=int,default=20000,help='Maximum number of play events to import (default: 20000)')
     a=ap.parse_args(); src=a.metrolist.expanduser().resolve(); pz=a.prism.expanduser().resolve(); out=a.output.expanduser().resolve()
@@ -148,8 +148,8 @@ def main():
             if bad:raise ValueError(f'Prism ZIP is corrupt: {bad}')
             require_file_member(zin,'prism-backup.json')
             meta=json.loads(zin.read('prism-backup.json'))
-            if meta.get('app')!='com.prism.music' or meta.get('versionName')!='1.8.9.5':
-                raise ValueError('This tool accepts only a verified Prism Music 1.8.9.5 backup.')
+            if meta.get('app')!='com.prism.music':
+                raise ValueError('This tool accepts only a Prism Music backup.')
             extract_zip_safely(zin,work)
         db=work/'databases'/'prism.db'
         if not db.is_file():raise ValueError('Prism ZIP is missing databases/prism.db.')
